@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  :focus-visible { outline: 2px solid #D6001C; outline-offset: 2px; }
+  h1, h2, h3 { @apply font-extrabold tracking-tight; text-wrap: balance; }
+  [dir='ltr'] h1, [dir='ltr'] h2 { @apply font-display; }
+}
+@layer components {
+  .btn { @apply inline-flex min-h-[46px] items-center justify-center gap-2 rounded border-2 border-ink bg-ink px-5 font-bold text-white transition-colors hover:bg-coal disabled:cursor-not-allowed disabled:opacity-40; }
+  .btn-red { @apply border-race bg-race hover:border-race-dark hover:bg-race-dark; }
+  .btn-ghost { @apply bg-transparent text-ink hover:bg-ink hover:text-white; }
+  .plate { @apply inline-block rounded-sm border border-current px-1.5 font-mono text-[11px] leading-5 tracking-wide; direction: ltr; unicode-bidi: isolate; }
+  .field { @apply min-h-[46px] w-full rounded border-2 border-line bg-white px-3 focus:border-ink focus:outline-none; }
+  .wrap { @apply mx-auto w-full max-w-page px-4 md:px-7; }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .blueprint { background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 32px 32px; }
+  .tilegrid { background-image: linear-gradient(#DCDCD8 1px, transparent 1px), linear-gradient(90deg, #DCDCD8 1px, transparent 1px); background-size: 20px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
