@@ -1,0 +1,58 @@
+type D = Record<string, string>;
+export const heX: D = {
+  'v3.front': 'חזית', 'v3.side': 'צד', 'v3.rear': 'אחור', 'v3.top': 'מלמעלה', 
+  'ann.default': 'משלוחים לכל הארץ · ערכות טיפול ופלסטיק · יאמהה, הונדה, קימקו ו-SYM',
+  'nav.shop': 'כל המוצרים', 'nav.brands': 'מותגים', 'nav.kits': 'ערכות טיפול', 'nav.plastic': 'ערכות פלסטיק', 'nav.offers': 'מבצעים', 'nav.home': 'דף הבית',
+  'search.ph': 'חיפוש לפי שם חלק, דגם או מק״ט', 'search.none': 'לא נמצאו תוצאות. נסו שם, דגם או מק״ט אחר.', 'search.parts': 'מוצרים', 'search.bikes': 'דגמים',
+  'hero.kicker': 'MOTOSUPPLY', 'hero.t1': 'חלקים וערכות', 'hero.t2': 'לקטנועים ואופנועים', 'hero.sub': 'יאמהה, הונדה, קימקו ו-SYM. ערכות טיפול, ערכות פלסטיק וחלקים בודדים.', 'hero.cta': 'לכל המוצרים',
+  'h.brands': 'קנו לפי מותג', 'h.cats': 'קנו לפי קטגוריה', 'h.kits': 'ערכות טיפול מומלצות', 'h.plastic': 'ערכות פלסטיק', 'h.best': 'הנמכרים ביותר', 'h.new': 'חדש באתר', 'h.offers': 'מבצעים', 'h.all': 'הכל',
+  'info.ship': 'משלוח לכל הארץ', 'info.shipB': 'משלוח חינם בהזמנה מעל {n}. איסוף עצמי ללא עלות.', 'info.support': 'שירות לקוחות', 'info.supportB': 'שאלה לפני הזמנה? כתבו לנו ונחזור אליכם.', 'info.pay': 'תשלום', 'info.payB': 'מזומן בקבלה או באיסוף. תשלום בכרטיס אשראי בקרוב.',
+  'empty.title': 'הקטלוג בהכנה', 'empty.body': 'המוצרים יתווספו בקרוב. אפשר לפנות אלינו ישירות ונסייע במציאת החלק.', 'empty.section': 'אין עדיין מוצרים להצגה כאן.',
+  'brand.cats': 'קטגוריות', 'brand.models': 'דגמים', 'brand.all': 'כל הדגמים', 'brand.kits': 'ערכות טיפול', 'brand.plastic': 'ערכות פלסטיק', 'brand.products': 'מוצרים',
+  'p.ref': 'מק״ט יצרן (לעיון בלבד)', 'p.models': 'דגמים תואמים', 'p.years': 'שנות ייצור', 'p.color': 'צבע', 'p.desc': 'תיאור', 'p.inStock': 'במלאי', 'p.new': 'חדש', 'p.noFit': 'לא הוזנו דגמים תואמים. פנו אלינו לפני ההזמנה.', 'p.gallery': 'תמונה {n}', 'p.noImg': 'אין תמונה',
+  'f.prev': 'הקודם', 'f.next': 'הבא', 'f.model': 'דגם', 'f.year': 'שנה', 'f.color': 'צבע', 'f.allModels': 'כל הדגמים', 'f.allYears': 'כל השנים', 'f.allColors': 'כל הצבעים', 'f.clear': 'ניקוי', 'f.sortNew': 'חדשים', 'f.brand': 'מותג', 'f.allBrands': 'כל המותגים',
+  'k.includes': 'מה כלול בערכה', 'k.qty': 'כמות', 'k.part': 'חלק', 'k.price': 'מחיר הערכה השלמה', 'k.separate': 'מחיר החלקים בנפרד', 'k.save': 'חיסכון', 'k.model': 'דגם', 'k.year': 'שנה', 'k.color': 'צבע', 'k.maint': 'ערכת טיפול', 'k.plastic': 'ערכת פלסטיק', 'k.items': 'חלקים בערכה', 'k.none': 'אין עדיין ערכות להצגה.',
+  'k.plasticT': 'ערכות פלסטיק', 'k.maintT': 'ערכות טיפול', 'k.leadMaint': 'כל החלקים לטיפול בערכה אחת, לפי דגם ושנה.', 'k.leadPlastic': 'ערכות פלסטיק שלמות וחלקים בודדים לפי מותג, דגם, שנה וצבע.', 'k.pieces': 'חלקים בודדים',
+  'v3.title': 'מודל תלת־ממדי', 'v3.hint': 'גררו לסיבוב, צבטו לזום. לחצו על נקודה כדי לראות חלקים תואמים.', 'v3.parts': 'חלקים באזור זה', 'v3.credit': 'מודל', 'v3.color': 'צבע', 'v3.loading': 'טוען מודל…', 'v3.show': 'הצגת הדגם בתלת־ממד', 'v3.reset': 'איפוס זווית', 'v3.none': 'אין מוצרים באזור זה עדיין.', 'v3.err': 'לא ניתן לטעון את המודל.', 'v3.views': 'זוויות',
+  'c.kit': 'ערכה',
+  'ft.about': 'חלקים וערכות לקטנועים ולאופנועים: יאמהה, הונדה, קימקו ו-SYM.', 'ft.brands': 'מותגים',
+  'ft.legal': 'MotoSupply הוא קמעונאי עצמאי. Yamaha, Honda, Kymco ו-SYM הם סימנים של בעליהם ומופיעים לצורך זיהוי התאמה בלבד.'
+};
+export const enX: D = {
+  'v3.front': 'Front', 'v3.side': 'Side', 'v3.rear': 'Rear', 'v3.top': 'Top', 
+  'ann.default': 'Nationwide shipping · Maintenance and plastic kits · Yamaha, Honda, Kymco and SYM',
+  'nav.shop': 'All products', 'nav.brands': 'Brands', 'nav.kits': 'Maintenance kits', 'nav.plastic': 'Plastic kits', 'nav.offers': 'Offers', 'nav.home': 'Home',
+  'search.ph': 'Search by part name, model or part number', 'search.none': 'No results. Try another name, model or part number.', 'search.parts': 'Products', 'search.bikes': 'Models',
+  'hero.kicker': 'MOTOSUPPLY', 'hero.t1': 'Parts and kits', 'hero.t2': 'for scooters and motorcycles', 'hero.sub': 'Yamaha, Honda, Kymco and SYM. Maintenance kits, plastic kits and single parts.', 'hero.cta': 'Shop all products',
+  'h.brands': 'Shop by brand', 'h.cats': 'Shop by category', 'h.kits': 'Featured maintenance kits', 'h.plastic': 'Plastic kits', 'h.best': 'Best sellers', 'h.new': 'New arrivals', 'h.offers': 'Special offers', 'h.all': 'View all',
+  'info.ship': 'Shipping across Israel', 'info.shipB': 'Free shipping over {n}. Store pickup is free.', 'info.support': 'Customer service', 'info.supportB': 'A question before ordering? Write to us and we will get back to you.', 'info.pay': 'Payment', 'info.payB': 'Cash on delivery or pickup. Card payment coming soon.',
+  'empty.title': 'The catalog is being prepared', 'empty.body': 'Products will be added soon. Contact us directly and we will help you find the part.', 'empty.section': 'No products to show here yet.',
+  'brand.cats': 'Categories', 'brand.models': 'Models', 'brand.all': 'All models', 'brand.kits': 'Maintenance kits', 'brand.plastic': 'Plastic kits', 'brand.products': 'Products',
+  'p.ref': 'Manufacturer part no. (reference only)', 'p.models': 'Compatible models', 'p.years': 'Model years', 'p.color': 'Color', 'p.desc': 'Description', 'p.inStock': 'In stock', 'p.new': 'New', 'p.noFit': 'No compatible models entered. Contact us before ordering.', 'p.gallery': 'Image {n}', 'p.noImg': 'No image',
+  'f.prev': 'Previous', 'f.next': 'Next', 'f.model': 'Model', 'f.year': 'Year', 'f.color': 'Color', 'f.allModels': 'All models', 'f.allYears': 'All years', 'f.allColors': 'All colors', 'f.clear': 'Clear', 'f.sortNew': 'Newest', 'f.brand': 'Brand', 'f.allBrands': 'All brands',
+  'k.includes': 'What is in the kit', 'k.qty': 'Qty', 'k.part': 'Part', 'k.price': 'Complete kit price', 'k.separate': 'Parts bought separately', 'k.save': 'You save', 'k.model': 'Model', 'k.year': 'Year', 'k.color': 'Color', 'k.maint': 'Maintenance kit', 'k.plastic': 'Plastic kit', 'k.items': 'parts in kit', 'k.none': 'No kits to show yet.',
+  'k.plasticT': 'Plastic kits', 'k.maintT': 'Maintenance kits', 'k.leadMaint': 'Every service part in one kit, by model and year.', 'k.leadPlastic': 'Complete plastic sets and single pieces by brand, model, year and color.', 'k.pieces': 'Single pieces',
+  'v3.title': '3D model', 'v3.hint': 'Drag to rotate, pinch to zoom. Tap a point to see matching parts.', 'v3.parts': 'Parts in this area', 'v3.credit': 'Model', 'v3.color': 'Color', 'v3.loading': 'Loading model…', 'v3.show': 'View model in 3D', 'v3.reset': 'Reset view', 'v3.none': 'No products in this area yet.', 'v3.err': 'The model could not be loaded.', 'v3.views': 'Views',
+  'c.kit': 'Kit',
+  'ft.about': 'Parts and kits for scooters and motorcycles: Yamaha, Honda, Kymco and SYM.', 'ft.brands': 'Brands',
+  'ft.legal': 'MotoSupply is an independent retailer. Yamaha, Honda, Kymco and SYM are trademarks of their owners, used only to identify compatibility.'
+};
+export const arX: D = {
+  'v3.front': 'أمام', 'v3.side': 'جانب', 'v3.rear': 'خلف', 'v3.top': 'من الأعلى', 
+  'ann.default': 'شحن لجميع أنحاء البلاد · طقم صيانة وطقم بلاستيك · ياماها، هوندا، كيمكو وSYM',
+  'nav.shop': 'كل المنتجات', 'nav.brands': 'الماركات', 'nav.kits': 'أطقم الصيانة', 'nav.plastic': 'أطقم البلاستيك', 'nav.offers': 'عروض', 'nav.home': 'الرئيسية',
+  'search.ph': 'ابحث باسم القطعة أو الموديل أو الرقم', 'search.none': 'لا نتائج. جرّب اسمًا أو موديلًا أو رقمًا آخر.', 'search.parts': 'منتجات', 'search.bikes': 'موديلات',
+  'hero.kicker': 'MOTOSUPPLY', 'hero.t1': 'قطع وأطقم', 'hero.t2': 'للسكوترات والدراجات النارية', 'hero.sub': 'ياماها، هوندا، كيمكو وSYM. أطقم صيانة، أطقم بلاستيك وقطع مفردة.', 'hero.cta': 'كل المنتجات',
+  'h.brands': 'تسوّق حسب الماركة', 'h.cats': 'تسوّق حسب الفئة', 'h.kits': 'أطقم صيانة مميزة', 'h.plastic': 'أطقم البلاستيك', 'h.best': 'الأكثر مبيعًا', 'h.new': 'وصل حديثًا', 'h.offers': 'عروض خاصة', 'h.all': 'عرض الكل',
+  'info.ship': 'شحن لجميع أنحاء البلاد', 'info.shipB': 'شحن مجاني للطلبات فوق {n}. الاستلام من المتجر مجاني.', 'info.support': 'خدمة الزبائن', 'info.supportB': 'سؤال قبل الطلب؟ راسلونا وسنردّ عليك.', 'info.pay': 'الدفع', 'info.payB': 'نقدًا عند الاستلام أو من المتجر. الدفع بالبطاقة قريبًا.',
+  'empty.title': 'الكتالوج قيد الإعداد', 'empty.body': 'ستُضاف المنتجات قريبًا. تواصلوا معنا مباشرة وسنساعدكم في إيجاد القطعة.', 'empty.section': 'لا توجد منتجات هنا بعد.',
+  'brand.cats': 'الفئات', 'brand.models': 'الموديلات', 'brand.all': 'كل الموديلات', 'brand.kits': 'أطقم الصيانة', 'brand.plastic': 'أطقم البلاستيك', 'brand.products': 'المنتجات',
+  'p.ref': 'رقم المصنّع (للاطلاع فقط)', 'p.models': 'الموديلات المتوافقة', 'p.years': 'سنوات الإنتاج', 'p.color': 'اللون', 'p.desc': 'الوصف', 'p.inStock': 'متوفر', 'p.new': 'جديد', 'p.noFit': 'لم تُدخل موديلات متوافقة. تواصلوا معنا قبل الطلب.', 'p.gallery': 'صورة {n}', 'p.noImg': 'لا توجد صورة',
+  'f.prev': 'السابق', 'f.next': 'التالي', 'f.model': 'الموديل', 'f.year': 'السنة', 'f.color': 'اللون', 'f.allModels': 'كل الموديلات', 'f.allYears': 'كل السنوات', 'f.allColors': 'كل الألوان', 'f.clear': 'مسح', 'f.sortNew': 'الأحدث', 'f.brand': 'الماركة', 'f.allBrands': 'كل الماركات',
+  'k.includes': 'محتويات الطقم', 'k.qty': 'الكمية', 'k.part': 'القطعة', 'k.price': 'سعر الطقم الكامل', 'k.separate': 'سعر القطع منفصلة', 'k.save': 'توفير', 'k.model': 'الموديل', 'k.year': 'السنة', 'k.color': 'اللون', 'k.maint': 'طقم صيانة', 'k.plastic': 'طقم بلاستيك', 'k.items': 'قطع في الطقم', 'k.none': 'لا توجد أطقم بعد.',
+  'k.plasticT': 'أطقم البلاستيك', 'k.maintT': 'أطقم الصيانة', 'k.leadMaint': 'كل قطع الصيانة في طقم واحد حسب الموديل والسنة.', 'k.leadPlastic': 'أطقم بلاستيك كاملة وقطع مفردة حسب الماركة والموديل والسنة واللون.', 'k.pieces': 'قطع مفردة',
+  'v3.title': 'نموذج ثلاثي الأبعاد', 'v3.hint': 'اسحب للتدوير، اضغط بإصبعين للتكبير. المس نقطة لعرض القطع المتوافقة.', 'v3.parts': 'قطع هذه المنطقة', 'v3.credit': 'النموذج', 'v3.color': 'اللون', 'v3.loading': 'جارٍ تحميل النموذج…', 'v3.show': 'عرض النموذج بالأبعاد الثلاثة', 'v3.reset': 'إعادة الزاوية', 'v3.none': 'لا منتجات في هذه المنطقة بعد.', 'v3.err': 'تعذّر تحميل النموذج.', 'v3.views': 'زوايا',
+  'c.kit': 'طقم',
+  'ft.about': 'قطع وأطقم للسكوترات والدراجات النارية: ياماها، هوندا، كيمكو وSYM.', 'ft.brands': 'الماركات',
+  'ft.legal': 'MotoSupply تاجر مستقل. Yamaha وHonda وKymco وSYM علامات تجارية لأصحابها وتُذكر لتحديد التوافق فقط.'
+};

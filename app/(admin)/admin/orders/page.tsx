@@ -27,7 +27,7 @@ export default async function Orders() {
                 <select name="status" defaultValue={o.status} aria-label="סטטוס" className="field !min-h-[40px]">{ST.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><button className="btn !min-h-[40px]">עדכון</button></form>
               <p className="mt-2 text-xs text-mute">ביטול הזמנה מחזיר את הפריטים למלאי.</p>
             </div>
-            <ul className="text-sm">{items.filter(i => i.order_id === o.id).map((i, k) => <li key={k} className="flex justify-between gap-3 border-b border-line py-1.5"><span>{i.name} × {i.qty} <span className="plate text-mute">{i.oem_number}</span></span><b>{money(i.unit * i.qty)}</b></li>)}
+            <ul className="text-sm">{items.filter(i => i.order_id === o.id).map((i, k) => <li key={k} className="flex justify-between gap-3 border-b border-line py-1.5"><span>{i.name} × {i.qty} </span><b>{money(i.unit * i.qty)}</b></li>)}
               <li className="flex justify-between py-1.5"><span>משלוח</span><span>{money(o.shipping)}</span></li></ul>
           </div>
         </details>

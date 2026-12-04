@@ -4,7 +4,7 @@ import { query, type Q } from './db';
 export const DEFAULTS = {
   vat_rate: '18', free_over: '500', ship_fee: '39',
   whatsapp: '', phone: '', email: '', address: '',
-  ann_he: '', ann_en: '', ann_ar: '', demo_banner: '1'
+  ann_he: '', ann_en: '', ann_ar: ''
 } as const;
 export type Settings = Record<keyof typeof DEFAULTS, string>;
 

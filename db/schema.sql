@@ -79,3 +79,59 @@ CREATE TABLE IF NOT EXISTS order_items (
   qty int NOT NULL CHECK (qty > 0), unit_price numeric(10,2) NOT NULL, unit_cost numeric(10,2)
 );
 CREATE TABLE IF NOT EXISTS settings (key text PRIMARY KEY, value text NOT NULL);
+
+-- ---- v2: images, kits, colors ----
+ALTER TABLE products ADD COLUMN IF NOT EXISTS color text;
+CREATE TABLE IF NOT EXISTS images (
+  id serial PRIMARY KEY,
+  owner text NOT NULL CHECK (owner IN ('product','kit','banner')),
+  owner_id int NOT NULL DEFAULT 0,
+  pos int NOT NULL DEFAULT 0,
+  mime text NOT NULL, data bytea NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS images_owner_idx ON images (owner, owner_id, pos);
+CREATE TABLE IF NOT EXISTS kits (
+  id serial PRIMARY KEY,
+  type text NOT NULL CHECK (type IN ('maintenance','plastic')),
+  manufacturer_id int NOT NULL REFERENCES manufacturers(id),
+  model_id int REFERENCES models(id) ON DELETE SET NULL,
+  year_from int, year_to int, color text,
+  name_he text NOT NULL, name_en text, name_ar text,
+  description_he text, description_en text, description_ar text,
+  price numeric(10,2) NOT NULL, old_price numeric(10,2),
+  featured boolean NOT NULL DEFAULT false, active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS kit_items (
+  kit_id int NOT NULL REFERENCES kits(id) ON DELETE CASCADE,
+  product_id int NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  qty int NOT NULL DEFAULT 1 CHECK (qty > 0),
+  PRIMARY KEY (kit_id, product_id)
+);
+ALTER TABLE order_items ADD COLUMN IF NOT EXISTS kit_id int;
+
+-- ---- v2: interactive 3D viewer (assets are uploaded by the owner; none are bundled) ----
+CREATE TABLE IF NOT EXISTS models3d (
+  id serial PRIMARY KEY,
+  model_id int NOT NULL UNIQUE REFERENCES models(id) ON DELETE CASCADE,
+  glb_url text,                       -- hosted .glb URL (any CDN / Vercel Blob), or leave empty and upload a small file
+  glb_data bytea,                     -- small uploaded .glb (serverless request limit ~4.5MB)
+  license text NOT NULL,              -- required: who made it and under which license (shown as a credit)
+  generation text,                    -- e.g. the model years this asset represents
+  active boolean NOT NULL DEFAULT true,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS model3d_hotspots (
+  id serial PRIMARY KEY,
+  model3d_id int NOT NULL REFERENCES models3d(id) ON DELETE CASCADE,
+  label_he text NOT NULL, label_en text, label_ar text,
+  category_slug text REFERENCES categories(slug) ON UPDATE CASCADE ON DELETE SET NULL,
+  position text NOT NULL, normal text NOT NULL DEFAULT '0 1 0'
+);
+CREATE TABLE IF NOT EXISTS model3d_colors (
+  id serial PRIMARY KEY,
+  model3d_id int NOT NULL REFERENCES models3d(id) ON DELETE CASCADE,
+  label_he text NOT NULL, label_en text, label_ar text,
+  hex text NOT NULL, material text NOT NULL         -- material name inside the .glb that gets recolored
+);

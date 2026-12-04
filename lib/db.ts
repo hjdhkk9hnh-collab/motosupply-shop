@@ -16,6 +16,12 @@ async function make(): Promise<Adapter> {
     const { Pool } = await import('pg');
     const pool = new Pool({ connectionString: url, max: 5, ssl: /localhost|127\.0\.0\.1/.test(url) ? undefined : { rejectUnauthorized: false } });
     const q: Q = async (sql, params) => (await pool.query(sql, params)).rows;
+    const ensure = async () => { // idempotent: create tables and base brands/categories on first connect
+      await pool.query(schemaSql());
+      const [{ n }] = (await pool.query('SELECT count(*)::int AS n FROM manufacturers')).rows;
+      if (!n) { const { seedDemo } = await import('./seed'); await seedDemo(q); }
+    };
+    await ensure();
     return {
       kind: 'pg', q, exec: async s => { await pool.query(s); },
       tx: async fn => {
@@ -35,12 +41,8 @@ async function make(): Promise<Adapter> {
     kind: 'pglite', q, exec: async s => { await db.exec(s); },
     tx: fn => db.transaction(async t => fn(async (s, p) => (await t.query(s, p)).rows as Row[]))
   };
-  const has = await q(`SELECT to_regclass('public.products') AS t`);
-  if (!has[0]?.t) {
-    await ad.exec(schemaSql());
-    const { seedDemo } = await import('./seed');
-    await seedDemo(ad.q);
-  }
+  await ad.exec(schemaSql());
+  if (!(await q('SELECT 1 FROM manufacturers LIMIT 1')).length) { const { seedDemo } = await import('./seed'); await seedDemo(ad.q); }
   return ad;
 }
 export const getDb = () => (g.__db ??= make());

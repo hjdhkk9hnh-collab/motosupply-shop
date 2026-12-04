@@ -25,10 +25,11 @@ export function LangSwitch({ current }: { current: string }) {
   );
 }
 type Mk = { slug: string; name: string; models: { slug: string; name: string }[] };
-export function MobileNav({ locale, makers, cats, labels }: { locale: string; makers: Mk[]; cats: { slug: string; name: string }[]; labels: { menu: string; close: string; bikes: string; cats: string; shop: string; track: string; garage: string } }) {
+export function MobileNav({ locale, makers, cats, labels }: { locale: string; makers: Mk[]; cats: { slug: string; name: string; count: number }[]; labels: Record<string, string> }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [open]);
   const close = () => setOpen(false);
+  const L = ({ href, children }: { href: string; children: React.ReactNode }) => <Link href={href} onClick={close} className="block border-b border-line py-3 font-bold">{children}</Link>;
   return (
     <div className="md:hidden">
       <button onClick={() => setOpen(true)} aria-label={labels.menu} aria-expanded={open} className="grid h-11 w-11 place-items-center rounded border border-line bg-white">
@@ -39,20 +40,19 @@ export function MobileNav({ locale, makers, cats, labels }: { locale: string; ma
           <div className="h-full w-[88%] max-w-sm overflow-auto bg-white p-5 shadow-2xl">
             <div className="mb-3 flex items-center justify-between"><strong className="text-xl">{labels.menu}</strong><button onClick={close} aria-label={labels.close} className="h-10 w-10 text-2xl">✕</button></div>
             <div className="mb-2"><LangSwitch current={locale} /></div>
-            <Link href="/shop" onClick={close} className="block border-b border-line py-3 font-bold">{labels.shop}</Link>
-            <Link href="/garage" onClick={close} className="block border-b border-line py-3 font-bold">{labels.garage}</Link>
-            <Link href="/track" onClick={close} className="block border-b border-line py-3 font-bold">{labels.track}</Link>
-            <h3 className="mb-1 mt-5 text-sm text-mute">{labels.bikes}</h3>
+            <L href="/shop">{labels.shop}</L><L href="/kits">{labels.kits}</L><L href="/plastic">{labels.plastic}</L><L href="/shop?flag=offers">{labels.offers}</L><L href="/track">{labels.track}</L>
+            <h3 className="mb-1 mt-5 text-sm text-mute">{labels.brands}</h3>
             {makers.map(m => (
               <details key={m.slug} className="border-b border-line">
                 <summary className="cursor-pointer py-3 font-bold"><span className="ltr">{m.name}</span></summary>
-                <div className="grid grid-cols-2 gap-x-3 pb-3">
-                  {m.models.map(mo => <Link key={mo.slug} href={`/bike/${m.slug}/${mo.slug}`} onClick={close} className="py-1.5 text-[15px]"><span className="ltr">{mo.name}</span></Link>)}
+                <div className="pb-3">
+                  <Link href={`/brand/${m.slug}`} onClick={close} className="block py-1.5 text-[15px] font-bold text-race">{labels.all} {m.name}</Link>
+                  <div className="grid grid-cols-2 gap-x-3">{m.models.map(mo => <Link key={mo.slug} href={`/brand/${m.slug}?model=${mo.slug}`} onClick={close} className="py-1.5 text-[15px]"><span className="ltr">{mo.name}</span></Link>)}</div>
                 </div>
               </details>
             ))}
             <h3 className="mb-1 mt-5 text-sm text-mute">{labels.cats}</h3>
-            {cats.map(c => <Link key={c.slug} href={`/category/${c.slug}`} onClick={close} className="block border-b border-line py-2.5">{c.name}</Link>)}
+            {cats.filter(c => c.count > 0).map(c => <Link key={c.slug} href={`/shop?cat=${c.slug}`} onClick={close} className="block border-b border-line py-2.5">{c.name}</Link>)}
           </div>
           <button className="h-full flex-1 bg-ink/60" onClick={close} aria-label={labels.close} />
         </div>

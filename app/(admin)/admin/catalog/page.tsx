@@ -1,30 +1,45 @@
 import { requireAdmin } from '@/lib/auth';
 import { query } from '@/lib/db';
-import { addMaker, addModel, updateModel } from '../actions';
-export default async function Catalog() {
-  await requireAdmin();
-  const [makers, models] = await Promise.all([query('SELECT id, name FROM manufacturers ORDER BY sort, name'), query(`SELECT mo.id, mo.name, mo.segment, mo.year_from, mo.year_to, mo.active, mf.name AS maker FROM models mo JOIN manufacturers mf ON mf.id = mo.manufacturer_id ORDER BY mf.sort, mf.name, mo.name`)]);
+import { addMaker, updateMaker, deleteMaker, addModel, updateModel, deleteModel, addCategory, updateCategory, deleteCategory } from '../actions';
+import Flash from '@/components/Flash';
+import ConfirmButton from '@/components/ConfirmButton';
+const tiny = '!min-h-[38px] text-sm';
+export default async function Catalog({ searchParams }: { searchParams: Promise<{ err?: string; ok?: string }> }) {
+  await requireAdmin(); const sp = await searchParams;
+  const [makers, models, cats] = await Promise.all([query('SELECT * FROM manufacturers ORDER BY sort, name'), query('SELECT * FROM models ORDER BY name'), query('SELECT c.*, (SELECT count(*)::int FROM products p WHERE p.category_id=c.id) AS n FROM categories c ORDER BY sort, id')]);
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl">יצרנים ודגמים</h1>
-      <div className="grid gap-4 md:grid-cols-2">
-        <form action={addMaker} className="grid gap-3 rounded border border-line bg-white p-4"><h2 className="text-lg">יצרן חדש</h2>
-          <label htmlFor="mk-name" className="sr-only">שם יצרן</label><input id="mk-name" name="name" className="field" placeholder="למשל Kymco" required /><button className="btn">הוספה</button></form>
-        <form action={addModel} className="grid gap-3 rounded border border-line bg-white p-4"><h2 className="text-lg">דגם חדש</h2>
-          <label htmlFor="mo-mk" className="sr-only">יצרן</label><select id="mo-mk" name="manufacturer_id" className="field" required>{makers.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
-          <label htmlFor="mo-name" className="sr-only">שם דגם</label><input id="mo-name" name="name" className="field" placeholder="שם הדגם, למשל DTX 360" required />
-          <div className="grid grid-cols-3 gap-2"><select name="segment" aria-label="סוג" className="field"><option value="bike">אופנוע</option><option value="scooter">קטנוע</option></select>
-            <input name="year_from" type="number" placeholder="משנת" aria-label="משנת" className="field" /><input name="year_to" type="number" placeholder="עד שנת" aria-label="עד שנת" className="field" /></div>
-          <button className="btn">הוספה</button></form>
-      </div>
-      <p className="text-sm text-mute">טווח השנים קובע אילו שנתונים יוצעו ללקוח במחפש האופנוע. ריק = טווח זמני של 16 שנים אחרונות. מלאו את הטווח האמיתי של כל דגם.</p>
-      <div className="overflow-x-auto rounded border border-line bg-white"><table className="w-full min-w-[560px] text-sm"><tbody>
-        {models.map(m => (
-          <tr key={m.id} className="border-t border-line first:border-0"><td className="p-2.5 font-bold"><span className="ltr">{m.maker} {m.name}</span></td><td className="p-2.5">{m.segment === 'scooter' ? 'קטנוע' : 'אופנוע'}</td>
-            <td className="p-2.5"><form action={updateModel} className="flex items-center gap-2"><input type="hidden" name="id" value={m.id} />
-              <input name="year_from" type="number" defaultValue={m.year_from ?? ''} placeholder="משנת" aria-label="משנת" className="field !min-h-[36px] w-24" /><input name="year_to" type="number" defaultValue={m.year_to ?? ''} placeholder="עד שנת" aria-label="עד שנת" className="field !min-h-[36px] w-24" />
-              <label className="flex items-center gap-1"><input type="checkbox" name="active" defaultChecked={m.active} className="h-5 w-5 accent-[#D6001C]" />פעיל</label><button className="btn !min-h-[36px] px-3">שמירה</button></form></td></tr>))}
-      </tbody></table></div>
+      <h1 className="text-3xl">מותגים, דגמים, שנים וקטגוריות</h1><Flash sp={sp} />
+      <section className="grid gap-3 rounded border border-line bg-white p-4"><h2 className="text-xl">מותגים ודגמים</h2>
+        {makers.map(m => (
+          <div key={m.id} className="rounded border border-line p-3">
+            <form action={updateMaker} className="mb-3 flex flex-wrap items-center gap-2"><input type="hidden" name="id" value={m.id} /><input name="name" defaultValue={m.name} className={`field ${tiny} !w-48 font-bold`} style={{ direction: 'ltr' }} aria-label="שם מותג" />
+              <label className="flex items-center gap-1 text-sm"><input type="checkbox" name="active" defaultChecked={m.active} />פעיל</label><button className={`btn ${tiny}`}>שמירה</button></form>
+            <form action={deleteMaker} className="-mt-2 mb-3"><input type="hidden" name="id" value={m.id} /><ConfirmButton msg="למחוק את המותג?">מחיקת מותג</ConfirmButton></form>
+            {models.filter(x => x.manufacturer_id === m.id).map(mo => (
+              <div key={mo.id} className="mb-1 flex flex-wrap items-center gap-2 border-t border-line py-2">
+                <form action={updateModel} className="flex flex-wrap items-center gap-2"><input type="hidden" name="id" value={mo.id} /><input name="name" defaultValue={mo.name} className={`field ${tiny} !w-40`} style={{ direction: 'ltr' }} aria-label="דגם" />
+                  <input name="year_from" type="number" placeholder="משנת" defaultValue={mo.year_from ?? ''} className={`field ${tiny} !w-24`} /><input name="year_to" type="number" placeholder="עד שנת" defaultValue={mo.year_to ?? ''} className={`field ${tiny} !w-24`} />
+                  <label className="flex items-center gap-1 text-sm"><input type="checkbox" name="active" defaultChecked={mo.active} />פעיל</label><button className={`btn ${tiny}`}>שמירה</button></form>
+                <form action={deleteModel}><input type="hidden" name="id" value={mo.id} /><ConfirmButton msg="למחוק את הדגם? התאמות מוצרים לדגם יימחקו.">מחיקה</ConfirmButton></form>
+              </div>))}
+            <form action={addModel} className="mt-2 flex flex-wrap items-center gap-2 border-t border-line pt-3"><input type="hidden" name="manufacturer_id" value={m.id} /><input name="name" placeholder="דגם חדש" className={`field ${tiny} !w-40`} style={{ direction: 'ltr' }} required />
+              <input name="year_from" type="number" placeholder="משנת" className={`field ${tiny} !w-24`} /><input name="year_to" type="number" placeholder="עד שנת" className={`field ${tiny} !w-24`} /><button className={`btn ${tiny}`}>+ הוספת דגם</button></form>
+          </div>))}
+        <form action={addMaker} className="flex gap-2"><input name="name" placeholder="מותג חדש (באנגלית)" className="field !w-60" style={{ direction: 'ltr' }} required /><button className="btn">+ הוספת מותג</button></form>
+        <p className="text-xs text-mute">טווח השנים של הדגם קובע אילו שנים יוצגו בסינון. הזינו שנים אמיתיות בלבד.</p>
+      </section>
+      <section className="grid gap-2 rounded border border-line bg-white p-4"><h2 className="text-xl">קטגוריות</h2>
+        {cats.map(c => (
+          <div key={c.id} className="flex flex-wrap items-center gap-2 border-b border-line py-2">
+            <form action={updateCategory} className="flex flex-1 flex-wrap items-center gap-2"><input type="hidden" name="id" value={c.id} />
+              <input name="name_he" defaultValue={c.name_he} className={`field ${tiny} !w-44`} aria-label="עברית" /><input name="name_en" defaultValue={c.name_en} className={`field ${tiny} !w-44`} style={{ direction: 'ltr' }} aria-label="English" /><input name="name_ar" defaultValue={c.name_ar} className={`field ${tiny} !w-44`} aria-label="عربي" />
+              <span className="text-xs text-mute">{c.n} מוצרים</span><button className={`btn ${tiny}`}>שמירה</button></form>
+            {!['maintenance-kits', 'plastic-kits'].includes(c.slug) && <form action={deleteCategory}><input type="hidden" name="id" value={c.id} /><ConfirmButton msg="למחוק את הקטגוריה?">מחיקה</ConfirmButton></form>}
+          </div>))}
+        <form action={addCategory} className="mt-2 flex flex-wrap gap-2"><input name="name_he" placeholder="שם בעברית" className={`field ${tiny} !w-44`} required /><input name="name_en" placeholder="English" className={`field ${tiny} !w-44`} style={{ direction: 'ltr' }} /><input name="name_ar" placeholder="عربي" className={`field ${tiny} !w-44`} /><button className={`btn ${tiny}`}>+ קטגוריה</button></form>
+        <p className="text-xs text-mute">באתר, בדף כל מותג מוצגות רק קטגוריות שיש בהן מוצרים של אותו מותג.</p>
+      </section>
     </div>
   );
 }

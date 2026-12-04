@@ -4,7 +4,7 @@ import { isAdmin } from '@/lib/auth';
 import { logout } from './actions';
 export const metadata: Metadata = { title: 'ניהול', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
-const LINKS = [['/admin', 'לוח בקרה'], ['/admin/orders', 'הזמנות'], ['/admin/products', 'מוצרים'], ['/admin/import', 'ייבוא CSV'], ['/admin/catalog', 'אופנועים'], ['/admin/pricing', 'תמחור'], ['/admin/coupons', 'קופונים'], ['/admin/suppliers', 'ספקים'], ['/admin/settings', 'הגדרות']];
+const LINKS = [['/admin', 'לוח בקרה'], ['/admin/orders', 'הזמנות'], ['/admin/products', 'מוצרים'], ['/admin/kits', 'ערכות'], ['/admin/catalog', 'מותגים וקטגוריות'], ['/admin/3d', 'תלת־ממד'], ['/admin/coupons', 'קופונים'], ['/admin/settings', 'הגדרות']];
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const ok = await isAdmin();
   return (

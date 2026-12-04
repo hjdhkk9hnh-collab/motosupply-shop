@@ -1,17 +1,18 @@
 import Link from 'next/link';
 import { getT } from '@/lib/i18n';
-import { getCategories } from '@/lib/catalog';
+import { getNav } from '@/lib/catalog';
 import { getSettings } from '@/lib/settings';
 import { Logo } from './Header';
 
 export default async function Footer() {
-  const { t, locale } = await getT();
-  const [s, cats] = await Promise.all([getSettings(), getCategories(locale)]);
+  const { t } = await getT();
+  const [s, makers] = await Promise.all([getSettings(), getNav()]);
   return (
     <footer className="mt-16 bg-ink text-white/80">
       <div className="wrap grid gap-8 py-12 md:grid-cols-4">
         <div><Logo light /><p className="mt-4 text-sm">{t('ft.about')}</p></div>
-        <div><h3 className="mb-3 text-base text-white">{t('ft.shop')}</h3>{cats.slice(0, 6).map(c => <Link key={c.slug} href={`/category/${c.slug}`} className="block py-1 text-sm hover:text-white">{c.name}</Link>)}</div>
+        <div><h3 className="mb-3 text-base text-white">{t('ft.brands')}</h3>{makers.map(m => <Link key={m.slug} href={`/brand/${m.slug}`} className="block py-1 text-sm hover:text-white"><span className="ltr">{m.name}</span></Link>)}
+          <Link href="/kits" className="block py-1 text-sm hover:text-white">{t('nav.kits')}</Link><Link href="/plastic" className="block py-1 text-sm hover:text-white">{t('nav.plastic')}</Link></div>
         <div><h3 className="mb-3 text-base text-white">{t('ft.service')}</h3>
           {['shipping', 'returns', 'privacy', 'terms', 'accessibility'].map(k => <Link key={k} href={`/policies/${k}`} className="block py-1 text-sm hover:text-white">{t(`pol.${k}`)}</Link>)}
           <Link href="/track" className="block py-1 text-sm hover:text-white">{t('nav.track')}</Link></div>

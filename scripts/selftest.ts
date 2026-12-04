@@ -1,46 +1,42 @@
-// End-to-end checks against a throwaway embedded database:  PGLITE_DIR=/tmp/ms-test npx tsx scripts/selftest.ts
+// Checks against a throwaway embedded DB (test rows are created here only, never by the app):
+//   rm -rf /tmp/ms-test && PGLITE_DIR=/tmp/ms-test npx tsx scripts/selftest.ts
 import { query } from '../lib/db';
 import { createOrder, priceCart } from '../lib/orders';
-import { importCsv, parseCsv } from '../lib/import';
-import { searchProducts } from '../lib/catalog';
+import { searchProducts, listProducts, listKits, getCategories, getKit } from '../lib/catalog';
+import { refreshSearchText } from '../lib/search-index';
 let fails = 0;
 const ok = (c: any, m: string) => { console.log(c ? '  ok  ' : ' FAIL ', m); if (!c) fails++; };
 (async () => {
-  console.log('orders');
-  const stock = async (id: number) => (await query('SELECT stock FROM products WHERE id=$1', [id]))[0].stock;
-  const s0 = await stock(1);
-  const bad = await createOrder({ name: 'T', phone: '0501234567', email: '', delivery: 'pickup', city: '', street: '', notes: '', coupon: '', items: [{ id: 1, qty: s0 + 1 }] });
-  ok('error' in bad && bad.error === 'stock' && (await stock(1)) === s0, 'cannot oversell; stock untouched');
-  const r = await createOrder({ name: 'Test', phone: '0501234567', email: '', delivery: 'pickup', city: '', street: '', notes: '', coupon: 'demo10', items: [{ id: 1, qty: 2 }, { id: 1, qty: 99 }] });
-  ok('no' in r, 'order created');
-  const [o] = await query(`SELECT subtotal::float8 s, discount::float8 d, total::float8 t, shipping::float8 sh FROM orders WHERE no=$1`, ['no' in r ? r.no : '']);
-  ok(o.s === 378 && o.d === 37.8 && o.t === 340.2 && o.sh === 0, `totals priced on server (${o.s} -${o.d} = ${o.t})`);
-  ok((await stock(1)) === s0 - 2, 'stock decremented');
-  ok((await query(`SELECT uses FROM coupons WHERE code='DEMO10'`))[0].uses === 1, 'coupon use counted');
-  const p = await priceCart([{ id: 3, qty: 1 }], '', 'courier');
-  ok(p.shipping === 39 && p.total === 158, 'shipping fee below threshold');
-  console.log('csv');
-  ok(parseCsv('a;b\r\n"x;1";"he ""q"""\r\n').length === 2 && parseCsv('a;b\r\n"x;1";"he ""q"""\r\n')[1][1] === 'he "q"', 'parser: semicolons, quotes, CRLF');
-  const csv = [
-    'oem_number,brand,name_he,name_en,category,price,cost,stock,condition,supplier,models,featured',
-    '"TEST-111-AAA-000",Honda,"רפידות בדיקה, קדמיות",Test pads,brakes,"₪1,234.50",600,5,oem,ספק בדיקה,"Honda PCX:2018-2021; Honda Forza",1',
-    'TEST-222-BBB-000,Honda,חלק ללא דגם,,body,50,,3,,,,',
-    'TEST-111-AAA-000,Honda,רפידות בדיקה מעודכן,,brakes,1300,600,9,oem,,"Honda PCX:2018-2021",',
-    'TEST-333,Nokia,יצרן לא קיים,,body,10,,1,,,,',
-    'TEST-444,Honda,מחיר שגוי,,body,abc,,1,,,,',
-    'TEST-555,Honda,דגם לא קיים,,body,10,,1,,,Honda Nothing,',
-    'TEST-666,Honda,קטגוריה שגויה,,wrongcat,10,,1,,,,'
-  ].join('\n');
-  const rep = await importCsv(csv);
-  ok(rep.created === 2 && rep.updated === 1 && rep.errors.length === 4, `import: created ${rep.created}, updated ${rep.updated}, errors ${rep.errors.length}`);
-  rep.errors.forEach(e => console.log('        ', e));
-  const [t] = await query(`SELECT id, price::float8 p, stock, is_demo FROM products WHERE oem_norm='TEST111AAA000'`);
-  ok(t && t.p === 1300 && t.stock === 9 && !t.is_demo, 're-import updates existing product by normalized OEM number');
-  ok((await query('SELECT * FROM fitments WHERE product_id=$1', [t.id])).length === 1, 'fitments replaced with latest list');
-  ok((await searchProducts('test-111-aaa-000', 'he')).length === 1 && (await searchProducts('test111aaa000', 'he')).length === 1 && (await searchProducts('TEST 111 AAA 000', 'he')).length === 1, 'OEM search ignores dashes, spaces, case');
-  ok((await searchProducts('test-111-aaa-001', 'he')).length === 0, 'near-miss part number returns nothing');
-  ok((await searchProducts('braek pads', 'en')).length > 0, 'typo tolerance: "braek pads"');
-  ok((await searchProducts('honda pcx', 'en')).some(x => x.oem === 'TEST-111-AAA-000'), 'search by bike model finds imported part');
-  ok((await searchProducts('רפידות', 'he')).length > 1, 'Hebrew search');
+  const [{ n: brands }] = await query('SELECT count(*)::int AS n FROM manufacturers');
+  ok(brands === 4, 'exactly 4 brands seeded');
+  ok((await query('SELECT count(*)::int AS n FROM products'))[0].n === 0, 'no products seeded (no fake data)');
+  const [cat] = await query(`SELECT id FROM categories WHERE slug='engine'`); const [mk] = await query(`SELECT id FROM manufacturers WHERE slug='yamaha'`); const [md] = await query(`SELECT id FROM models WHERE slug='xmax-300'`);
+  const mkp = async (name: string, price: number, stock: number) => {
+    const [r] = await query(`INSERT INTO products (sku, oem_number, oem_norm, manufacturer_id, category_id, name_he, name_en, price, stock) VALUES ($1,'TEST-REF',$1,$2,$3,$4,$4,$5,$6) RETURNING id`, ['T' + name, mk.id, cat.id, name, price, stock]);
+    await query('INSERT INTO fitments (product_id, model_id, year_from, year_to) VALUES ($1,$2,2018,2021)', [r.id, md.id]); await refreshSearchText(query, [r.id]); return r.id as number;
+  };
+  const a = await mkp('Alpha', 100, 5), b = await mkp('Beta', 50, 2);
+  const [k] = await query(`INSERT INTO kits (type, manufacturer_id, model_id, name_he, price) VALUES ('maintenance',$1,$2,'Kit',130) RETURNING id`, [mk.id, md.id]);
+  await query('INSERT INTO kit_items (kit_id, product_id, qty) VALUES ($1,$2,2),($1,$3,1)', [k.id, a, b]);
+  const kit = await getKit(k.id, 'he');
+  ok(kit && kit.stock === 2 && kit.separate === 250 && kit.itemCount === 2, 'kit stock = min(floor(stock/qty)), separate price summed');
+  ok((await listKits({ l: 'he', type: 'plastic' })).length === 0, 'kit type filter');
+  ok((await listProducts({ l: 'he', maker: 'yamaha', model: 'xmax-300', year: 2019 })).length === 2, 'model+year filter includes');
+  ok((await listProducts({ l: 'he', maker: 'yamaha', model: 'xmax-300', year: 2010 })).length === 0, 'model+year filter excludes');
+  ok((await listProducts({ l: 'he', maker: 'honda' })).length === 0, 'brand isolation');
+  const cats = await getCategories('he', 'yamaha'); ok(cats.find(c => c.slug === 'engine')?.count === 2 && !cats.find(c => c.slug === 'brake-pads')?.count, 'brand category list counts only that brand');
+  ok((await getCategories('he', 'honda')).every(c => c.count === 0), 'brand with no products shows no categories');
+  ok((await searchProducts('alpha', 'he')).length === 1, 'search by name');
+  const over = await priceCart([{ id: -k.id, qty: 3 }], '', 'pickup'); ok(over.unavailable, 'kit over stock is flagged');
+  const mixed = await priceCart([{ id: a, qty: 2 }, { id: -k.id, qty: 2 }], '', 'pickup'); ok(mixed.unavailable, 'product + kit combined demand checked together (needs 6 of Alpha, have 5)');
+  const bad = await createOrder({ name: 'T', phone: '0501234567', email: '', delivery: 'pickup', city: '', street: '', notes: '', coupon: '', items: [{ id: -k.id, qty: 3 }] });
+  ok('error' in bad && bad.error === 'stock', 'order rejected when kit exceeds stock');
+  const good = await createOrder({ name: 'T', phone: '0501234567', email: '', delivery: 'pickup', city: '', street: '', notes: '', coupon: '', items: [{ id: -k.id, qty: 1 }, { id: a, qty: 1 }] });
+  ok('no' in good, 'order with kit + product accepted');
+  const st = async (id: number) => (await query('SELECT stock FROM products WHERE id=$1', [id]))[0].stock;
+  ok((await st(a)) === 2 && (await st(b)) === 1, 'component stock decremented (Alpha 5-2-1=2, Beta 2-1=1)');
+  const tampered = await priceCart([{ id: a, qty: 1 }], '', 'pickup'); ok(tampered.lines[0].unit === 100, 'price comes from DB');
+  const items = await query('SELECT kit_id, unit_price::float8 AS p FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE o.no=$1 ORDER BY oi.id', ['no' in good ? good.no : '']);
+  ok(items[0].kit_id === k.id && items[0].p === 130, 'order line stores kit and its price');
   console.log(fails ? `\n${fails} FAILED` : '\nall passed'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

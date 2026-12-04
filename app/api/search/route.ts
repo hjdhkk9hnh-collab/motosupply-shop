@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
   const l = await getLocale();
   const [products, models] = await Promise.all([searchProducts(q, l, 6), searchModels(q)]);
   return NextResponse.json({
-    products: products.map(p => ({ id: p.id, name: p.name, oem: p.oem, price: p.price, maker: p.maker, demo: p.demo })),
+    products: products.map(p => ({ id: p.id, name: p.name, oem: p.oem, price: p.price, maker: p.maker })),
     models
   });
 }

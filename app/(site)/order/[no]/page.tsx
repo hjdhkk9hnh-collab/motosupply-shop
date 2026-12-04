@@ -18,7 +18,7 @@ export default async function Done({ params }: { params: Promise<{ no: string }>
       <p className="text-lg">{t('d.no')}: <span className="ltr font-mono font-bold text-race">{o.no}</span></p>
       <p className="mb-6 text-mute">{t('d.body')}</p>
       <ul className="divide-y divide-line rounded border border-line bg-white">
-        {items.map((i, k) => <li key={k} className="flex justify-between gap-3 p-3 text-sm"><span>{i.name} × {i.qty} <span className="plate text-mute">{i.oem_number}</span></span><b>{money(i.unit * i.qty)}</b></li>)}
+        {items.map((i, k) => <li key={k} className="flex justify-between gap-3 p-3 text-sm"><span>{i.name} × {i.qty}</span><b>{money(i.unit * i.qty)}</b></li>)}
         <li className="flex justify-between p-3 text-lg font-extrabold"><span>{t('c.total')}</span><span>{money(o.total)}</span></li>
       </ul>
       <div className="mt-6 flex gap-3"><Link className="btn btn-red" href={`/track?no=${o.no}`}>{t('d.track')}</Link><Link className="btn btn-ghost" href="/shop">{t('c.continue')}</Link></div>

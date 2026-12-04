@@ -2,10 +2,10 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCart } from './CartProvider';
-import PartThumb from './PartThumb';
+import Thumb from './Thumb';
 import { Arrow } from './icons';
 
-export type Priced = { lines: { id: number; sku: string; oem: string; name: string; qty: number; unit: number; stock: number; ok: boolean; cat: string; maker: string; image: string | null; demo: boolean }[]; subtotal: number; discount: number; shipping: number; total: number; couponOk: boolean | null; shipLeft: number; unavailable: boolean };
+export type Priced = { lines: { id: number; kind: 'product' | 'kit'; sku: string; oem: string; name: string; qty: number; unit: number; stock: number; ok: boolean; maker: string; image: string | null; href: string }[]; subtotal: number; discount: number; shipping: number; total: number; couponOk: boolean | null; shipLeft: number; unavailable: boolean };
 export const fmt = (n: number) => '₪' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
 export function usePricing(coupon: string, delivery: 'courier' | 'pickup') {
@@ -62,10 +62,10 @@ export default function CartView({ t }: { t: Record<string, string> }) {
           <ul className="divide-y divide-line rounded border border-line bg-white">
             {priced.lines.map(l => (
               <li key={l.id} className="grid grid-cols-[84px_1fr_auto] gap-3 p-3">
-                <Link href={`/product/${l.id}`} className="block overflow-hidden rounded border border-line"><PartThumb slug={l.cat} image={l.image} alt={l.name} /></Link>
+                <Link href={l.href} className="block overflow-hidden rounded border border-line"><Thumb src={l.image} alt={l.name} ratio="aspect-square" noImg="–" /></Link>
                 <div className="min-w-0">
-                  <Link href={`/product/${l.id}`} className="font-bold leading-snug hover:text-race">{l.name}</Link>
-                  <p className="text-xs text-mute">{l.maker} · <span className="ltr font-mono">{l.oem}</span></p>
+                  <Link href={l.href} className="font-bold leading-snug hover:text-race">{l.name}</Link>
+                  <p className="text-xs text-mute">{l.kind === 'kit' ? `${t.kit} · ` : ''}<span className="ltr">{l.maker}</span>{l.oem && <> · <span className="ltr font-mono">{l.oem}</span></>}</p>
                   {!l.ok && <p className="text-sm font-bold text-race">{t.unavail}</p>}
                   <div className="mt-2 flex items-center gap-3">
                     <div className="flex h-9 items-center rounded border-2 border-ink">

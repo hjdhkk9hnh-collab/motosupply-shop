@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { heX, enX, arX } from './i18n-extra';
 export type Locale = 'he' | 'en' | 'ar';
 export const LOCALES: Locale[] = ['he', 'en', 'ar'];
 export const dirOf = (l: Locale) => (l === 'en' ? 'ltr' : 'rtl');
@@ -82,9 +83,9 @@ const ar: D = {
   'ft.about': 'قطع غيار أصلية للدراجات النارية والسكوترات في إسرائيل.', 'ft.shop': 'المتجر', 'ft.service': 'الخدمة', 'ft.contact': 'تواصل معنا', 'ft.legal': 'MotoSupply تاجر تجزئة مستقل. Yamaha وHonda وKawasaki وSuzuki علامات تجارية لأصحابها وتظهر لتحديد التوافق فقط.',
   'pol.shipping': 'سياسة الشحن', 'pol.returns': 'سياسة الإرجاع', 'pol.privacy': 'سياسة الخصوصية', 'pol.terms': 'شروط الاستخدام', 'pol.accessibility': 'بيان إمكانية الوصول'
 };
-export const DICTS: Record<Locale, D> = { he, en, ar };
+export const DICTS: Record<Locale, D> = { he: { ...he, ...heX }, en: { ...en, ...enX }, ar: { ...ar, ...arX } };
 export const tr = (l: Locale, key: string, v?: Record<string, string | number>) => {
-  let s = DICTS[l][key] ?? he[key] ?? key;
+  let s = DICTS[l][key] ?? DICTS.he[key] ?? key;
   if (v) for (const k in v) s = s.split(`{${k}}`).join(String(v[k]));
   return s;
 };
