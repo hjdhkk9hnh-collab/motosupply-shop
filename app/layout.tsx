@@ -5,8 +5,8 @@ import { getT } from '@/lib/i18n';
 const site = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: { default: 'MotoSupply | חלקי חילוף מקוריים לאופנועים', template: '%s | MotoSupply' },
-  description: 'חלקי חילוף מקוריים (OEM) לאופנועים וקטנועים של Yamaha, Honda, Kawasaki ו-Suzuki. משלוחים לכל הארץ.'
+  title: { default: 'MotoSupply | חלקים וערכות לקטנועים ואופנועים', template: '%s | MotoSupply' },
+  description: 'ערכות טיפול, ערכות פלסטיק וחלקים לקטנועים ואופנועים של Yamaha, Honda, Kymco ו-SYM. משלוחים לכל הארץ.'
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0B0C0E' };
 
